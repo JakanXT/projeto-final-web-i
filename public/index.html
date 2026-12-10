@@ -1,0 +1,1572 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>NT Oliveira - Desenvolvedor Mobile</title>
+  <style>
+    :root {
+      --bg-outer: #070709;
+      --bg-color: #0e0e12;
+      --card-bg: #18171f;
+      --card-hover: #22202b;
+      --accent-purple: #7c3aed;
+      --accent-purple-light: #8b5cf6;
+      --text-primary: #ffffff;
+      --text-secondary: #9ca3af;
+      --text-muted: #6b7280;
+      --green-dolar: #22c55e;
+      --teal-tether: #26a17b;
+      --orange-btc: #f7931a;
+      --indigo-eth: #627eea;
+      --border-subtle: rgba(255, 255, 255, 0.06);
+      --frame-border: #262530;
+      --frame-shadow: 0 25px 60px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(124, 58, 237, 0.15);
+      --tooltip-bg: #252331;
+      --tooltip-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+      --chart-grid: rgba(255, 255, 255, 0.06);
+      --chart-grid-base: rgba(255, 255, 255, 0.1);
+      --chart-avg-line: #a78bfa;
+      --chart-avg-pill: #252236;
+      --chart-avg-text: #c4b5fd;
+      --chart-hover-line: rgba(255, 255, 255, 0.35);
+      --result-bg: rgba(124, 58, 237, 0.12);
+    }
+
+    body.light-theme {
+      --bg-outer: #e5e7eb;
+      --bg-color: #f4f5f8;
+      --card-bg: #ffffff;
+      --card-hover: #f9fafb;
+      --accent-purple: #7c3aed;
+      --accent-purple-light: #6d28d9;
+      --text-primary: #111827;
+      --text-secondary: #4b5563;
+      --text-muted: #6b7280;
+      --border-subtle: #e5e7eb;
+      --frame-border: #d1d5db;
+      --frame-shadow: 0 20px 50px rgba(17, 24, 39, 0.12), 0 0 0 1px rgba(124, 58, 237, 0.1);
+      --tooltip-bg: #ffffff;
+      --tooltip-shadow: 0 8px 20px rgba(17, 24, 39, 0.15);
+      --chart-grid: rgba(17, 24, 39, 0.07);
+      --chart-grid-base: rgba(17, 24, 39, 0.14);
+      --chart-avg-line: #7c3aed;
+      --chart-avg-pill: #ede9fe;
+      --chart-avg-text: #6d28d9;
+      --chart-hover-line: rgba(17, 24, 39, 0.3);
+      --result-bg: rgba(124, 58, 237, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-outer);
+      color: var(--text-primary);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 0;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* Moldura responsiva de aplicativo mobile */
+    .phone-frame {
+      width: 100%;
+      max-width: 420px;
+      min-height: 100vh;
+      background-color: var(--bg-color);
+      position: relative;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    @media (min-width: 480px) {
+      body {
+        padding: 20px;
+      }
+      .phone-frame {
+        min-height: 780px;
+        max-height: 850px;
+        border-radius: 36px;
+        border: 2px solid var(--frame-border);
+        box-shadow: var(--frame-shadow);
+        overflow-y: auto;
+      }
+      .phone-frame::-webkit-scrollbar {
+        width: 4px;
+      }
+      .phone-frame::-webkit-scrollbar-thumb {
+        background: var(--frame-border);
+        border-radius: 4px;
+      }
+    }
+
+    /* Botão de Alternância de Tema (Canto Superior Direito) */
+    .theme-toggle-btn {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.1s ease, color 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .theme-toggle-btn:hover {
+      background-color: var(--card-hover);
+      border-color: rgba(124, 58, 237, 0.45);
+    }
+
+    .theme-toggle-btn:active {
+      transform: scale(0.95);
+    }
+
+    .theme-toggle-btn svg {
+      width: 15px;
+      height: 15px;
+      color: var(--accent-purple-light);
+      flex-shrink: 0;
+    }
+
+    .home-top-bar {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      width: 100%;
+      margin-bottom: 6px;
+    }
+
+    /* Telas (Views) */
+    .view {
+      width: 100%;
+      flex: 1;
+      padding: 20px 20px 32px;
+      display: flex;
+      flex-direction: column;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .view.hidden {
+      display: none;
+    }
+
+    /* Cabeçalho / Perfil */
+    .profile-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 26px;
+    }
+
+    .avatar {
+      width: 86px;
+      height: 86px;
+      border-radius: 50%;
+      background-color: var(--accent-purple);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 34px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 16px;
+      box-shadow: 0 6px 24px rgba(124, 58, 237, 0.4);
+      user-select: none;
+    }
+
+    .profile-name {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      margin-bottom: 4px;
+      color: var(--text-primary);
+    }
+
+    .profile-role {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--accent-purple-light);
+      margin-bottom: 16px;
+    }
+
+    .contact-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      align-items: center;
+    }
+
+    .contact-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    .contact-item:hover {
+      color: var(--text-primary);
+    }
+
+    .contact-item svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    /* Seção NAVEGAÇÃO */
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      color: var(--accent-purple-light);
+      text-transform: uppercase;
+      margin-bottom: 12px;
+      padding-left: 2px;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .nav-card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-decoration: none;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.12s ease, border-color 0.2s ease;
+    }
+
+    .nav-card:hover {
+      background-color: var(--card-hover);
+      border-color: rgba(139, 92, 246, 0.35);
+    }
+
+    .nav-card:active {
+      transform: scale(0.98);
+    }
+
+    .nav-card-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .nav-icon-box {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .icon-dolar {
+      background-color: rgba(34, 197, 94, 0.15);
+      color: var(--green-dolar);
+    }
+
+    .icon-tether {
+      background-color: rgba(38, 161, 123, 0.15);
+      color: var(--teal-tether);
+    }
+
+    .icon-bitcoin {
+      background-color: rgba(247, 147, 26, 0.15);
+      color: var(--orange-btc);
+    }
+
+    .icon-ethereum {
+      background-color: rgba(98, 126, 234, 0.15);
+      color: var(--indigo-eth);
+    }
+
+    .nav-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .nav-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .nav-subtitle {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .nav-arrow {
+      color: var(--accent-purple-light);
+      display: flex;
+      align-items: center;
+    }
+
+    /* Estilos das Subpáginas Internas */
+    .subpage-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .subpage-header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .btn-back {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.1s ease;
+      flex-shrink: 0;
+    }
+
+    .btn-back {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.1s ease;
+    }
+
+    .btn-back:hover {
+      background-color: var(--card-hover);
+      border-color: rgba(139, 92, 246, 0.4);
+    }
+
+    .btn-back:active {
+      transform: scale(0.96);
+    }
+
+    .subpage-title-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .subpage-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .subpage-tag {
+      font-size: 11px;
+      color: var(--accent-purple-light);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .detail-card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 14px;
+    }
+
+    .quote-hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .quote-value {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin: 6px 0;
+    }
+
+    .badge-up {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background-color: rgba(34, 197, 94, 0.15);
+      color: #22c55e;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 13px;
+    }
+
+    .stat-row:first-of-type {
+      margin-top: 10px;
+    }
+
+    .stat-label {
+      color: var(--text-secondary);
+    }
+
+    .stat-val {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .converter-box {
+      margin-top: 8px;
+    }
+
+    .converter-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .converter-input-group {
+      display: flex;
+      align-items: center;
+      background-color: var(--bg-color);
+      border: 1px solid rgba(139, 92, 246, 0.3);
+      border-radius: 12px;
+      padding: 12px 14px;
+      gap: 10px;
+    }
+
+    .converter-input-group span {
+      font-weight: 700;
+      color: var(--accent-purple-light);
+      font-size: 14px;
+    }
+
+    .converter-input-group input {
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      font-size: 16px;
+      font-weight: 600;
+      width: 100%;
+      outline: none;
+    }
+
+    .converter-result {
+      margin-top: 12px;
+      padding: 12px 14px;
+      background-color: var(--result-bg);
+      border-radius: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+    }
+
+    .about-text {
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+    }
+
+    .tech-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .tech-pill {
+      background-color: rgba(139, 92, 246, 0.15);
+      color: var(--accent-purple-light);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 20px;
+    }
+
+    /* Seletor de Período (Hoje, 7 Dias, Mês, Ano) */
+    .period-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      background-color: var(--bg-color);
+      padding: 5px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 16px;
+    }
+
+    .period-tab {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 4px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .period-tab:hover {
+      color: var(--text-primary);
+    }
+
+    .period-tab.active {
+      background-color: var(--accent-purple);
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(124, 58, 237, 0.4);
+    }
+
+    /* Gráfico SVG Interativo */
+    .chart-wrapper {
+      position: relative;
+      width: 100%;
+      margin: 8px 0 6px;
+      user-select: none;
+      touch-action: pan-y;
+    }
+
+    .chart-header-legend {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-line-solid {
+      width: 14px;
+      height: 3px;
+      border-radius: 2px;
+    }
+
+    .legend-line-dashed {
+      width: 16px;
+      height: 0;
+      border-top: 2px dashed var(--chart-avg-line);
+    }
+
+    .chart-tooltip {
+      position: absolute;
+      top: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: var(--tooltip-bg);
+      border: 1px solid rgba(124, 58, 237, 0.45);
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 12px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+      box-shadow: var(--tooltip-shadow);
+      z-index: 10;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chart-tooltip.visible {
+      opacity: 1;
+    }
+
+    .chart-svg {
+      width: 100%;
+      height: 195px;
+      display: block;
+      overflow: visible;
+    }
+
+    /* Resumo Estatístico 2x2 */
+    .stats-grid-2x2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .mini-stat-box {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .mini-stat-label {
+      font-size: 11px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .mini-stat-value {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    /* Comparativo de Variações (Hoje, 7D, Mês, Ano) */
+    .variations-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .var-chip {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 10px 6px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s ease, transform 0.1s ease;
+    }
+
+    .var-chip.active-chip {
+      border-color: var(--accent-purple-light);
+      background-color: rgba(124, 58, 237, 0.1);
+    }
+
+    .var-chip-period {
+      display: block;
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .var-chip-val {
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .val-pos {
+      color: #22c55e;
+    }
+
+    .val-neg {
+      color: #ef4444;
+    }
+
+    /* Conversor Bidirecional */
+    .swap-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .btn-swap {
+      background-color: rgba(139, 92, 246, 0.18);
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      color: var(--accent-purple-light);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-swap:active {
+      transform: scale(0.96);
+    }
+
+    .footer-hint {
+      margin-top: auto;
+      padding-top: 24px;
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <main class="phone-frame">
+    <!-- TELA PRINCIPAL (HOME) -->
+    <div id="view-home" class="view">
+      <!-- Barra Superior com Alternância de Tema à Direita -->
+      <div class="home-top-bar">
+        <button type="button" class="theme-toggle-btn" onclick="toggleTheme()" aria-label="Alternar tema claro ou escuro">
+          <span class="theme-icon-slot"></span>
+          <span class="theme-label-slot">Claro</span>
+        </button>
+      </div>
+
+      <!-- Cabeçalho / Perfil -->
+      <header class="profile-header">
+        <div class="avatar">N</div>
+        <h1 class="profile-name">NT Oliveira</h1>
+        <p class="profile-role">Desenvolvedor Mobile</p>
+
+        <div class="contact-list">
+          <div class="contact-item">
+            <!-- Ícone de pino de localização vermelho -->
+            <svg viewBox="0 0 24 24" fill="#ef4444">
+              <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z"/>
+            </svg>
+            <span>PVH</span>
+          </div>
+
+          <a href="mailto:ntoliveira@gmail.com" class="contact-item">
+            <!-- Ícone de e-mail -->
+            <svg viewBox="0 0 24 24" fill="#9ca3af">
+              <path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
+            </svg>
+            <span>ntoliveira@gmail.com</span>
+          </a>
+
+          <a href="tel:06900000000" class="contact-item">
+            <!-- Ícone de telefone -->
+            <svg viewBox="0 0 24 24" fill="#9ca3af">
+              <path d="M17 1.01L7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z"/>
+            </svg>
+            <span>069 00000000</span>
+          </a>
+        </div>
+      </header>
+
+      <!-- Seção NAVEGAÇÃO -->
+      <section aria-label="Navegação">
+        <h2 class="section-title">NAVEGAÇÃO</h2>
+
+        <div class="nav-list">
+          <!-- Botão 1: Dólar Hoje -->
+          <div class="nav-card" onclick="openSubpage('dolar')" role="button" tabindex="0">
+            <div class="nav-card-left">
+              <div class="nav-icon-box icon-dolar">
+                <!-- Ícone "$" em verde -->
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="12" y1="2" x2="12" y2="22"></line>
+                  <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                </svg>
+              </div>
+              <div class="nav-info">
+                <span class="nav-title">Dólar Hoje</span>
+                <span class="nav-subtitle">Cotação comercial atualizada</span>
+              </div>
+            </div>
+            <div class="nav-arrow">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Botão 2: Dólar Tether -->
+          <div class="nav-card" onclick="openSubpage('tether')" role="button" tabindex="0">
+            <div class="nav-card-left">
+              <div class="nav-icon-box icon-tether">
+                <!-- Ícone oficial do Dólar Tether (USDT) em verde-água -->
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.5 6.5h-3.3v2.15c2.25.15 3.95.68 3.95 1.32 0 .64-1.7 1.17-3.95 1.32V17.5h-2.4v-4.21c-2.25-.15-3.95-.68-3.95-1.32 0-.64 1.7-1.17 3.95-1.32V8.5H7.5V6.7h9v1.8zm-4.5 3.85c1.95 0 3.35-.28 3.35-.58 0-.3-1.4-.58-3.35-.58s-3.35.28-3.35.58c0 .3 1.4.58 3.35.58z"/>
+                </svg>
+              </div>
+              <div class="nav-info">
+                <span class="nav-title">Dólar Tether</span>
+                <span class="nav-subtitle">Cotação USDT em tempo real</span>
+              </div>
+            </div>
+            <div class="nav-arrow">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Botão 3: Bitcoin Hoje -->
+          <div class="nav-card" onclick="openSubpage('bitcoin')" role="button" tabindex="0">
+            <div class="nav-card-left">
+              <div class="nav-icon-box icon-bitcoin">
+                <!-- Ícone oficial do Bitcoin (BTC) em laranja -->
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M16.62 11.44c.58-.48.94-1.2.84-2.16-.15-1.45-1.37-2.17-3.15-2.34V5h-1.38v1.89c-.36 0-.73.01-1.1.02V5h-1.38v1.94H7.68v1.47s1.02-.02 1.01 0c.56 0 .74.32.79.6v6.01c-.04.24-.18.54-.65.54.02.02-1.01 0-1.01 0L7.5 17.2h2.93v1.95h1.38v-1.92c.38.01.75.01 1.1.01v1.91h1.38v-1.95c2.32-.14 3.94-.72 4.15-2.9.17-1.76-.66-2.55-1.82-2.86zm-4.8-3.11c.78 0 3.23-.25 3.23 1.4 0 1.58-2.45 1.4-3.23 1.4v-2.8zm0 7.45v-3.09c.94 0 3.81-.27 3.81 1.55 0 1.75-2.87 1.54-3.81 1.54z"/>
+                </svg>
+              </div>
+              <div class="nav-info">
+                <span class="nav-title">Bitcoin Hoje</span>
+                <span class="nav-subtitle">Cotação BTC atualizada</span>
+              </div>
+            </div>
+            <div class="nav-arrow">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Botão 4: Ethereum Hoje -->
+          <div class="nav-card" onclick="openSubpage('ethereum')" role="button" tabindex="0">
+            <div class="nav-card-left">
+              <div class="nav-icon-box icon-ethereum">
+                <!-- Ícone clássico do Ethereum (ETH) em azul/índigo -->
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M11.944 17.97L4.58 13.62 11.943 24l7.37-10.38-7.372 4.35h.003zM12.056 0L4.69 12.223l7.365 4.354 7.365-4.35L12.056 0z"/>
+                </svg>
+              </div>
+              <div class="nav-info">
+                <span class="nav-title">Ethereum Hoje</span>
+                <span class="nav-subtitle">Cotação ETH atualizada</span>
+              </div>
+            </div>
+            <div class="nav-arrow">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer-hint">Toque em qualquer moeda para ver gráficos e cotações</div>
+  </div>
+
+  <!-- TELA INTERNA (SUBPÁGINA DINÂMICA) -->
+  <div id="view-subpage" class="view hidden">
+    <div class="subpage-header">
+      <div class="subpage-header-left">
+        <button class="btn-back" onclick="goHome()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+          Voltar
+        </button>
+        <div class="subpage-title-group">
+          <span id="subpage-tag" class="subpage-tag">Módulo</span>
+          <h2 id="subpage-title" class="subpage-title">Título</h2>
+        </div>
+      </div>
+
+      <button type="button" class="theme-toggle-btn" onclick="toggleTheme()" aria-label="Alternar tema claro ou escuro">
+        <span class="theme-icon-slot"></span>
+        <span class="theme-label-slot">Claro</span>
+      </button>
+    </div>
+
+    <div id="subpage-content"></div>
+  </div>
+</main>
+
+  <script>
+    // Variáveis de estado da aplicação declaradas antes do uso
+    let isLightTheme = false;
+    let activeCoinKey = null;
+    let activePeriodKey = 'hoje';
+    let convDirection = 'TO_BRL'; // 'TO_BRL' ou 'FROM_BRL'
+
+    const sunIconSVG = `
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="5"></circle>
+        <line x1="12" y1="1" x2="12" y2="3"></line>
+        <line x1="12" y1="21" x2="12" y2="23"></line>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+        <line x1="1" y1="12" x2="3" y2="12"></line>
+        <line x1="21" y1="12" x2="23" y2="12"></line>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+      </svg>
+    `;
+
+    const moonIconSVG = `
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+      </svg>
+    `;
+
+    function applyTheme(light) {
+      isLightTheme = light;
+      document.body.classList.toggle('light-theme', isLightTheme);
+
+      const iconSlots = document.querySelectorAll('.theme-icon-slot');
+      const labelSlots = document.querySelectorAll('.theme-label-slot');
+
+      iconSlots.forEach(el => {
+        el.innerHTML = isLightTheme ? moonIconSVG : sunIconSVG;
+      });
+
+      labelSlots.forEach(el => {
+        el.textContent = isLightTheme ? 'Escuro' : 'Claro';
+      });
+
+      try {
+        localStorage.setItem('nt_oliveira_theme', isLightTheme ? 'light' : 'dark');
+      } catch (e) {}
+
+      // Re-renderiza o gráfico se uma subpágina estiver aberta para atualizar cores internas do SVG
+      if (activeCoinKey) {
+        renderCoinSubpage();
+      }
+    }
+
+    function toggleTheme() {
+      applyTheme(!isLightTheme);
+    }
+
+    // Inicializa o tema salvo (ou padrão escuro)
+    (function initTheme() {
+      let saved = null;
+      try {
+        saved = localStorage.getItem('nt_oliveira_theme');
+      } catch (e) {}
+      applyTheme(saved === 'light');
+    })();
+
+    // Dados históricos realistas e estruturados por período para cada moeda
+    const cryptoMarketData = {
+      dolar: {
+        tag: "Câmbio Comercial • USD",
+        title: "Dólar Hoje",
+        code: "USD",
+        prefix: "US$",
+        color: "#22c55e",
+        currentPrice: 5.42,
+        decimals: 2,
+        periods: {
+          hoje: {
+            label: "Hoje",
+            change: 0.48,
+            points: [
+              { t: "09:00", v: 5.39 },
+              { t: "10:00", v: 5.40 },
+              { t: "11:00", v: 5.38 },
+              { t: "12:00", v: 5.41 },
+              { t: "13:00", v: 5.43 },
+              { t: "14:00", v: 5.41 },
+              { t: "15:00", v: 5.44 },
+              { t: "16:00", v: 5.42 }
+            ]
+          },
+          "7d": {
+            label: "7 Dias",
+            change: 1.31,
+            points: [
+              { t: "03/12", v: 5.35 },
+              { t: "04/12", v: 5.37 },
+              { t: "05/12", v: 5.36 },
+              { t: "06/12", v: 5.39 },
+              { t: "07/12", v: 5.40 },
+              { t: "08/12", v: 5.41 },
+              { t: "09/12", v: 5.42 }
+            ]
+          },
+          mes: {
+            label: "Mês",
+            change: -0.91,
+            points: [
+              { t: "Sem 1", v: 5.47 },
+              { t: "Sem 2", v: 5.45 },
+              { t: "Sem 3", v: 5.39 },
+              { t: "Sem 4", v: 5.41 },
+              { t: "Atual", v: 5.42 }
+            ]
+          },
+          ano: {
+            label: "Ano",
+            change: 8.62,
+            points: [
+              { t: "Jan", v: 4.99 },
+              { t: "Mar", v: 5.05 },
+              { t: "Mai", v: 5.18 },
+              { t: "Jul", v: 5.34 },
+              { t: "Set", v: 5.46 },
+              { t: "Nov", v: 5.38 },
+              { t: "Dez", v: 5.42 }
+            ]
+          }
+        }
+      },
+      tether: {
+        tag: "Stablecoin • USDT",
+        title: "Dólar Tether",
+        code: "USDT",
+        prefix: "USDT",
+        color: "#26a17b",
+        currentPrice: 5.44,
+        decimals: 2,
+        periods: {
+          hoje: {
+            label: "Hoje",
+            change: 0.55,
+            points: [
+              { t: "09:00", v: 5.41 },
+              { t: "10:00", v: 5.42 },
+              { t: "11:00", v: 5.40 },
+              { t: "12:00", v: 5.43 },
+              { t: "13:00", v: 5.45 },
+              { t: "14:00", v: 5.43 },
+              { t: "15:00", v: 5.46 },
+              { t: "16:00", v: 5.44 }
+            ]
+          },
+          "7d": {
+            label: "7 Dias",
+            change: 1.49,
+            points: [
+              { t: "03/12", v: 5.36 },
+              { t: "04/12", v: 5.38 },
+              { t: "05/12", v: 5.39 },
+              { t: "06/12", v: 5.41 },
+              { t: "07/12", v: 5.42 },
+              { t: "08/12", v: 5.43 },
+              { t: "09/12", v: 5.44 }
+            ]
+          },
+          mes: {
+            label: "Mês",
+            change: -0.73,
+            points: [
+              { t: "Sem 1", v: 5.48 },
+              { t: "Sem 2", v: 5.46 },
+              { t: "Sem 3", v: 5.41 },
+              { t: "Sem 4", v: 5.43 },
+              { t: "Atual", v: 5.44 }
+            ]
+          },
+          ano: {
+            label: "Ano",
+            change: 8.80,
+            points: [
+              { t: "Jan", v: 5.00 },
+              { t: "Mar", v: 5.07 },
+              { t: "Mai", v: 5.20 },
+              { t: "Jul", v: 5.36 },
+              { t: "Set", v: 5.49 },
+              { t: "Nov", v: 5.40 },
+              { t: "Dez", v: 5.44 }
+            ]
+          }
+        }
+      },
+      bitcoin: {
+        tag: "Criptomoeda • BTC",
+        title: "Bitcoin Hoje",
+        code: "BTC",
+        prefix: "BTC",
+        color: "#f7931a",
+        currentPrice: 518450.00,
+        decimals: 2,
+        periods: {
+          hoje: {
+            label: "Hoje",
+            change: 2.15,
+            points: [
+              { t: "09:00", v: 507500 },
+              { t: "10:00", v: 509200 },
+              { t: "11:00", v: 511800 },
+              { t: "12:00", v: 510400 },
+              { t: "13:00", v: 514900 },
+              { t: "14:00", v: 516200 },
+              { t: "15:00", v: 521100 },
+              { t: "16:00", v: 518450 }
+            ]
+          },
+          "7d": {
+            label: "7 Dias",
+            change: 6.42,
+            points: [
+              { t: "03/12", v: 487150 },
+              { t: "04/12", v: 492300 },
+              { t: "05/12", v: 498900 },
+              { t: "06/12", v: 505400 },
+              { t: "07/12", v: 503200 },
+              { t: "08/12", v: 512800 },
+              { t: "09/12", v: 518450 }
+            ]
+          },
+          mes: {
+            label: "Mês",
+            change: 14.85,
+            points: [
+              { t: "Sem 1", v: 451400 },
+              { t: "Sem 2", v: 468900 },
+              { t: "Sem 3", v: 489200 },
+              { t: "Sem 4", v: 506700 },
+              { t: "Atual", v: 518450 }
+            ]
+          },
+          ano: {
+            label: "Ano",
+            change: 118.40,
+            points: [
+              { t: "Jan", v: 237380 },
+              { t: "Mar", v: 325400 },
+              { t: "Mai", v: 358900 },
+              { t: "Jul", v: 342100 },
+              { t: "Set", v: 389500 },
+              { t: "Nov", v: 482300 },
+              { t: "Dez", v: 518450 }
+            ]
+          }
+        }
+      },
+      ethereum: {
+        tag: "Criptomoeda • ETH",
+        title: "Ethereum Hoje",
+        code: "ETH",
+        prefix: "ETH",
+        color: "#627eea",
+        currentPrice: 18420.00,
+        decimals: 2,
+        periods: {
+          hoje: {
+            label: "Hoje",
+            change: 1.82,
+            points: [
+              { t: "09:00", v: 18090 },
+              { t: "10:00", v: 18140 },
+              { t: "11:00", v: 18210 },
+              { t: "12:00", v: 18175 },
+              { t: "13:00", v: 18310 },
+              { t: "14:00", v: 18360 },
+              { t: "15:00", v: 18490 },
+              { t: "16:00", v: 18420 }
+            ]
+          },
+          "7d": {
+            label: "7 Dias",
+            change: 5.14,
+            points: [
+              { t: "03/12", v: 17520 },
+              { t: "04/12", v: 17680 },
+              { t: "05/12", v: 17810 },
+              { t: "06/12", v: 18050 },
+              { t: "07/12", v: 17990 },
+              { t: "08/12", v: 18240 },
+              { t: "09/12", v: 18420 }
+            ]
+          },
+          mes: {
+            label: "Mês",
+            change: 11.30,
+            points: [
+              { t: "Sem 1", v: 16550 },
+              { t: "Sem 2", v: 17120 },
+              { t: "Sem 3", v: 17690 },
+              { t: "Sem 4", v: 18110 },
+              { t: "Atual", v: 18420 }
+            ]
+          },
+          ano: {
+            label: "Ano",
+            change: 64.46,
+            points: [
+              { t: "Jan", v: 11200 },
+              { t: "Mar", v: 14850 },
+              { t: "Mai", v: 16300 },
+              { t: "Jul", v: 15420 },
+              { t: "Set", v: 14980 },
+              { t: "Nov", v: 17450 },
+              { t: "Dez", v: 18420 }
+            ]
+          }
+        }
+      }
+    };
+
+    function formatBRL(val) {
+      return val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function formatPercent(val) {
+      const sign = val >= 0 ? '+' : '';
+      return `${sign}${val.toFixed(2).replace('.', ',')}%`;
+    }
+
+    function openSubpage(key) {
+      if (cryptoMarketData[key]) {
+        activeCoinKey = key;
+        activePeriodKey = 'hoje';
+        convDirection = 'TO_BRL';
+        renderCoinSubpage();
+      } else {
+        return;
+      }
+
+      document.getElementById('view-home').classList.add('hidden');
+      document.getElementById('view-subpage').classList.remove('hidden');
+      document.querySelector('.phone-frame').scrollTop = 0;
+    }
+
+    function selectPeriod(periodKey) {
+      activePeriodKey = periodKey;
+      renderCoinSubpage();
+    }
+
+    function renderCoinSubpage() {
+      const coin = cryptoMarketData[activeCoinKey];
+      const period = coin.periods[activePeriodKey];
+      const values = period.points.map(p => p.v);
+
+      const minVal = Math.min(...values);
+      const maxVal = Math.max(...values);
+      const avgVal = values.reduce((acc, cur) => acc + cur, 0) / values.length;
+      const todayChange = coin.periods.hoje.change;
+
+      document.getElementById('subpage-tag').textContent = coin.tag;
+      document.getElementById('subpage-title').textContent = coin.title;
+
+      const todayBadgeStyle = todayChange >= 0
+        ? 'background:rgba(34,197,94,0.15); color:#22c55e;'
+        : 'background:rgba(239,68,68,0.15); color:#ef4444;';
+
+      const defaultInput = activeCoinKey === 'bitcoin' ? '0.05' : (activeCoinKey === 'ethereum' ? '0.5' : '100');
+
+      document.getElementById('subpage-content').innerHTML = `
+        <!-- Card Principal: Cotação Hoje + Seletor + Gráfico Interativo -->
+        <div class="detail-card">
+          <div class="quote-hero">
+            <div>
+              <span style="font-size:12px; color:var(--text-secondary);">Cotação Hoje (1 ${coin.code})</span>
+              <div class="quote-value" style="color:${coin.color}; font-size:${activeCoinKey === 'bitcoin' ? '28px' : '32px'};">
+                ${formatBRL(coin.currentPrice)}
+              </div>
+            </div>
+            <span class="badge-up" style="${todayBadgeStyle}">
+              ${formatPercent(todayChange)} hoje
+            </span>
+          </div>
+
+          <!-- Abas de Período -->
+          <div class="period-tabs" role="tablist">
+            <button class="period-tab ${activePeriodKey === 'hoje' ? 'active' : ''}" onclick="selectPeriod('hoje')">Hoje</button>
+            <button class="period-tab ${activePeriodKey === '7d' ? 'active' : ''}" onclick="selectPeriod('7d')">7 Dias</button>
+            <button class="period-tab ${activePeriodKey === 'mes' ? 'active' : ''}" onclick="selectPeriod('mes')">Mês</button>
+            <button class="period-tab ${activePeriodKey === 'ano' ? 'active' : ''}" onclick="selectPeriod('ano')">Ano</button>
+          </div>
+
+          <!-- Legenda do Gráfico -->
+          <div class="chart-header-legend">
+            <span class="legend-item">
+              <span class="legend-line-solid" style="background:${coin.color};"></span>
+              Evolução (${period.label})
+            </span>
+            <span class="legend-item" style="color:var(--chart-avg-text); font-weight:600;">
+              <span class="legend-line-dashed"></span>
+              Média: ${formatBRL(avgVal)}
+            </span>
+          </div>
+
+          <!-- Gráfico SVG Interativo -->
+          <div class="chart-wrapper" id="chart-container">
+            <div id="chart-tooltip" class="chart-tooltip"></div>
+            ${buildInteractiveSVG(period.points, avgVal, coin.color)}
+          </div>
+        </div>
+
+        <!-- Comparativo de Variações (Hoje, 7 Dias, Mês, Ano) -->
+        <div class="variations-strip" aria-label="Variações acumuladas">
+          ${['hoje', '7d', 'mes', 'ano'].map(pKey => {
+            const pObj = coin.periods[pKey];
+            const isPos = pObj.change >= 0;
+            return `
+              <div class="var-chip ${activePeriodKey === pKey ? 'active-chip' : ''}" onclick="selectPeriod('${pKey}')">
+                <span class="var-chip-period">${pObj.label}</span>
+                <span class="var-chip-val ${isPos ? 'val-pos' : 'val-neg'}">${formatPercent(pObj.change)}</span>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <!-- Resumo Estatístico do Período Selecionado -->
+        <div class="stats-grid-2x2">
+          <div class="mini-stat-box">
+            <span class="mini-stat-label">Média (${period.label})</span>
+            <span class="mini-stat-value" style="color:var(--chart-avg-text);">${formatBRL(avgVal)}</span>
+          </div>
+          <div class="mini-stat-box">
+            <span class="mini-stat-label">Variação (${period.label})</span>
+            <span class="mini-stat-value ${period.change >= 0 ? 'val-pos' : 'val-neg'}">${formatPercent(period.change)}</span>
+          </div>
+          <div class="mini-stat-box">
+            <span class="mini-stat-label">Mínima (${period.label})</span>
+            <span class="mini-stat-value">${formatBRL(minVal)}</span>
+          </div>
+          <div class="mini-stat-box">
+            <span class="mini-stat-label">Máxima (${period.label})</span>
+            <span class="mini-stat-value">${formatBRL(maxVal)}</span>
+          </div>
+        </div>
+
+        <!-- Simulador Bidirecional -->
+        <div class="detail-card">
+          <div class="swap-row">
+            <span class="converter-label" id="conv-title-label" style="margin-bottom:0;">
+              Simulador (${coin.code} → BRL)
+            </span>
+            <button type="button" class="btn-swap" onclick="toggleConversionDirection()">
+              ⇄ Inverter
+            </button>
+          </div>
+          <div class="converter-input-group">
+            <span id="conv-prefix">${coin.prefix}</span>
+            <input type="number" id="conv-input" value="${defaultInput}" step="any" min="0" oninput="recalculateConversion()">
+          </div>
+          <div class="converter-result">
+            <span id="conv-result-label" style="color:var(--text-secondary);">Total em Reais:</span>
+            <strong id="conv-output" style="color:var(--text-primary);">—</strong>
+          </div>
+        </div>
+      `;
+
+      attachChartEvents(period.points);
+      recalculateConversion();
+    }
+
+    function buildInteractiveSVG(points, avgVal, strokeColor) {
+      const width = 340;
+      const height = 185;
+      const padLeft = 10;
+      const padRight = 10;
+      const padTop = 26;
+      const padBottom = 26;
+
+      const vals = points.map(p => p.v);
+      const rawMin = Math.min(...vals, avgVal);
+      const rawMax = Math.max(...vals, avgVal);
+      const range = (rawMax - rawMin) || 1;
+      const minBound = rawMin - range * 0.12;
+      const maxBound = rawMax + range * 0.12;
+
+      const plotW = width - padLeft - padRight;
+      const plotH = height - padTop - padBottom;
+
+      const getX = (idx) => padLeft + (idx / Math.max(points.length - 1, 1)) * plotW;
+      const getY = (val) => padTop + plotH - ((val - minBound) / (maxBound - minBound)) * plotH;
+
+      const coords = points.map((p, i) => ({
+        x: getX(i),
+        y: getY(p.v),
+        t: p.t,
+        v: p.v
+      }));
+
+      const linePoints = coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
+      const areaPoints = `${coords[0].x.toFixed(1)},${(padTop + plotH).toFixed(1)} ${linePoints} ${coords[coords.length - 1].x.toFixed(1)},${(padTop + plotH).toFixed(1)}`;
+      const avgY = getY(avgVal).toFixed(1);
+      const gradId = `grad-${activeCoinKey}-${activePeriodKey}-${isLightTheme ? 'light' : 'dark'}`;
+
+      // Cores adaptadas ao tema ativo
+      const gridColor = isLightTheme ? 'rgba(17, 24, 39, 0.07)' : 'rgba(255, 255, 255, 0.05)';
+      const gridBaseColor = isLightTheme ? 'rgba(17, 24, 39, 0.14)' : 'rgba(255, 255, 255, 0.08)';
+      const avgStrokeColor = isLightTheme ? '#7c3aed' : '#a78bfa';
+      const avgPillBg = isLightTheme ? '#ede9fe' : '#252236';
+      const avgPillText = isLightTheme ? '#6d28d9' : '#c4b5fd';
+      const dotFill = isLightTheme ? '#ffffff' : '#18171f';
+      const hoverStroke = isLightTheme ? 'rgba(17, 24, 39, 0.3)' : 'rgba(255, 255, 255, 0.35)';
+      const axisLabelColor = isLightTheme ? '#4b5563' : '#9ca3af';
+
+      // Rótulos do eixo X (primeiro, meio e último)
+      const xLabelsIndices = [0, Math.floor((points.length - 1) / 2), points.length - 1];
+      const uniqueXIndices = [...new Set(xLabelsIndices)];
+
+      return `
+        <svg id="interactive-svg" class="chart-svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${strokeColor}" stop-opacity="${isLightTheme ? '0.25' : '0.32'}" />
+              <stop offset="100%" stop-color="${strokeColor}" stop-opacity="0.0" />
+            </linearGradient>
+          </defs>
+
+          <!-- Linhas de grade horizontais sutis -->
+          <line x1="${padLeft}" y1="${padTop}" x2="${width - padRight}" y2="${padTop}" stroke="${gridColor}" stroke-width="1" />
+          <line x1="${padLeft}" y1="${padTop + plotH / 2}" x2="${width - padRight}" y2="${padTop + plotH / 2}" stroke="${gridColor}" stroke-width="1" />
+          <line x1="${padLeft}" y1="${padTop + plotH}" x2="${width - padRight}" y2="${padTop + plotH}" stroke="${gridBaseColor}" stroke-width="1" />
+
+          <!-- Área preenchida sob a curva -->
+          <polygon points="${areaPoints}" fill="url(#${gradId})" />
+
+          <!-- Linha Tracejada da MÉDIA -->
+          <line x1="${padLeft}" y1="${avgY}" x2="${width - padRight}" y2="${avgY}" stroke="${avgStrokeColor}" stroke-width="1.6" stroke-dasharray="5,4" />
+          <rect x="${padLeft + 4}" y="${Math.max(4, avgY - 16)}" width="62" height="14" rx="4" fill="${avgPillBg}" />
+          <text x="${padLeft + 35}" y="${Math.max(14, avgY - 6)}" fill="${avgPillText}" font-size="9" font-weight="700" text-anchor="middle">MÉDIA</text>
+
+          <!-- Linha principal da cotação -->
+          <polyline fill="none" stroke="${strokeColor}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" points="${linePoints}" />
+
+          <!-- Linha guia vertical ao interagir -->
+          <line id="chart-hover-line" x1="0" y1="${padTop}" x2="0" y2="${padTop + plotH}" stroke="${hoverStroke}" stroke-width="1" stroke-dasharray="3,3" visibility="hidden" />
+
+          <!-- Pontos interativos -->
+          ${coords.map((c, idx) => `
+            <circle class="chart-dot" data-idx="${idx}" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4" fill="${dotFill}" stroke="${strokeColor}" stroke-width="2.2" />
+          `).join('')}
+
+          <!-- Rótulos do eixo X -->
+          ${uniqueXIndices.map(idx => {
+            const c = coords[idx];
+            const anchor = idx === 0 ? 'start' : (idx === points.length - 1 ? 'end' : 'middle');
+            return `<text x="${c.x.toFixed(1)}" y="${height - 5}" fill="${axisLabelColor}" font-size="10" text-anchor="${anchor}">${c.t}</text>`;
+          }).join('')}
+        </svg>
+      `;
+    }
+
+    function attachChartEvents(points) {
+      const svg = document.getElementById('interactive-svg');
+      const tooltip = document.getElementById('chart-tooltip');
+      const hoverLine = document.getElementById('chart-hover-line');
+      const dots = Array.from(svg.querySelectorAll('.chart-dot'));
+
+      if (!svg || !dots.length) return;
+
+      const highlightIndex = (clientX) => {
+        const rect = svg.getBoundingClientRect();
+        const relX = ((clientX - rect.left) / rect.width) * 340;
+
+        let closestIdx = 0;
+        let minDist = Infinity;
+        dots.forEach((dot, idx) => {
+          const cx = parseFloat(dot.getAttribute('cx'));
+          const dist = Math.abs(cx - relX);
+          if (dist < minDist) {
+            minDist = dist;
+            closestIdx = idx;
+          }
+        });
+
+        dots.forEach((dot, idx) => {
+          dot.setAttribute('r', idx === closestIdx ? '6.5' : '4');
+        });
+
+        const activeDot = dots[closestIdx];
+        const cx = activeDot.getAttribute('cx');
+        hoverLine.setAttribute('x1', cx);
+        hoverLine.setAttribute('x2', cx);
+        hoverLine.setAttribute('visibility', 'visible');
+
+        const pt = points[closestIdx];
+        tooltip.innerHTML = `<span style="color:var(--text-secondary);">${pt.t}:</span> <strong style="color:var(--text-primary);">${formatBRL(pt.v)}</strong>`;
+        tooltip.classList.add('visible');
+      };
+
+      const hideHighlight = () => {
+        dots.forEach(dot => dot.setAttribute('r', '4'));
+        hoverLine.setAttribute('visibility', 'hidden');
+        tooltip.classList.remove('visible');
+      };
+
+      svg.addEventListener('mousemove', (e) => highlightIndex(e.clientX));
+      svg.addEventListener('mouseleave', hideHighlight);
+      svg.addEventListener('touchstart', (e) => {
+        if (e.touches && e.touches[0]) highlightIndex(e.touches[0].clientX);
+      }, { passive: true });
+      svg.addEventListener('touchmove', (e) => {
+        if (e.touches && e.touches[0]) highlightIndex(e.touches[0].clientX);
+      }, { passive: true });
+      svg.addEventListener('touchend', () => {
+        setTimeout(hideHighlight, 1600);
+      });
+    }
+
+    function toggleConversionDirection() {
+      const coin = cryptoMarketData[activeCoinKey];
+      const input = document.getElementById('conv-input');
+      convDirection = convDirection === 'TO_BRL' ? 'FROM_BRL' : 'TO_BRL';
+
+      if (convDirection === 'TO_BRL') {
+        document.getElementById('conv-title-label').textContent = `Simulador (${coin.code} → BRL)`;
+        document.getElementById('conv-prefix').textContent = coin.prefix;
+        document.getElementById('conv-result-label').textContent = 'Total em Reais:';
+        input.value = activeCoinKey === 'bitcoin' ? '0.05' : (activeCoinKey === 'ethereum' ? '0.5' : '100');
+      } else {
+        document.getElementById('conv-title-label').textContent = `Simulador (BRL → ${coin.code})`;
+        document.getElementById('conv-prefix').textContent = 'R$';
+        document.getElementById('conv-result-label').textContent = `Total em ${coin.code}:`;
+        input.value = (activeCoinKey === 'bitcoin' || activeCoinKey === 'ethereum') ? '10000' : '500';
+      }
+      recalculateConversion();
+    }
+
+    function recalculateConversion() {
+      const coin = cryptoMarketData[activeCoinKey];
+      const input = document.getElementById('conv-input');
+      const output = document.getElementById('conv-output');
+      if (!coin || !input || !output) return;
+
+      const amount = parseFloat(input.value) || 0;
+      if (convDirection === 'TO_BRL') {
+        output.textContent = formatBRL(amount * coin.currentPrice);
+      } else {
+        const converted = amount / coin.currentPrice;
+        const maxDec = (activeCoinKey === 'bitcoin' || activeCoinKey === 'ethereum') ? 6 : 2;
+        output.textContent = `${converted.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: maxDec })} ${coin.code}`;
+      }
+    }
+
+    function goHome() {
+      activeCoinKey = null;
+      document.getElementById('view-subpage').classList.add('hidden');
+      document.getElementById('view-home').classList.remove('hidden');
+      document.querySelector('.phone-frame').scrollTop = 0;
+    }
+  </script>
+</body>
+</html>
